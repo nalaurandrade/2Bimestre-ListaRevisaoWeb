@@ -1,37 +1,56 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Microsoft.AspNetCore.Mvc;
 using Uniaraxa.Domain.Entities;
-using Uniaraxa.Domain.Interfaces;
+using Uniaraxa.Service.Services;
 
-namespace Uniaraxa.Infra.Repositories
+namespace Uniaraxa.API.Controllers
 {
-    public class StudentRepository : IStudentRepository
-
+    public class StudentController : ControllerBase
     {
-        public void AddStudent(Student student)
+        private readonly IStudentService _studentService;
+
+        public StudentController(IStudentService studentService)
         {
-            throw new NotImplementedException();
+            _studentService = studentService;
         }
 
-        public void DeleteStudent(int id)
+        [HttpGet]
+        [Route("api/student")]
+        public IActionResult GetAllStudents()
         {
-            throw new NotImplementedException();
+            var students = _studentService.GetAllStudents();
+            if (students is null || !students.Any())
+            {
+                return NotFound("No students found.");
+            }
+            return Ok(students);
         }
 
-        public List<Student> GetAllStudents()
+        [HttpGet]
+        [Route("api/student/{id}")]
+        public IActionResult GetStudentById(int id)
         {
-            throw new NotImplementedException();
+            var student = _studentService.GetStudentById(id);
+            if (student is null)
+            {
+                return NotFound("Student not found.");
+            }
+            return Ok(student);
         }
 
-        public Student GetStudentById(int id)
+        [HttpPost]
+        [Route("api/student")]
+        public IActionResult AddStudent([FromBody] Student student)
         {
-            throw new NotImplementedException();
+            _studentService.AddStudent(student);
+            return CreatedAtAction(nameof(GetStudentById), new { id = student.Id }, student);
         }
 
-        public void UpdateStudent(Student student)
+        [HttpDelete]
+        [Route("api/student/{id}")]
+        public IActionResult DeleteStudent(int id)
         {
-            throw new NotImplementedException();
+            _studentService.DeleteStudent(id);
+            return NoContent();
         }
     }
 }
